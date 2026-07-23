@@ -1,24 +1,19 @@
 from fastapi import FastAPI
-from controllers.ai_controller import router as ai_router
-import logging
-
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
+from api.v1.router import router as api_v1_router
+from core.config import settings
+from core.logging import logger
 
 
 app = FastAPI(
-    title="StudyMate AI Service",
-    description="AI service for generating summaries and other AI-powered features",
-    version="1.0.0"
+    title=settings.app_name,
+    description="AI service for generating summaries, flashcards, and other AI-powered features",
+    version=settings.app_version,
+    debug=settings.debug
 )
 
 
-# Include routers
-app.include_router(ai_router)
+# Include API v1 router
+app.include_router(api_v1_router, prefix="/api/v1")
 
 
 @app.get("/")

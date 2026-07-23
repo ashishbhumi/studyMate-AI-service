@@ -1,4 +1,14 @@
 from pydantic import BaseModel
 
+
 class SummaryRequest(BaseModel):
-    text: str
+    content: str
+
+
+class SummaryResponse(BaseModel):
+    summary: str
+
+
+class HealthResponse(BaseModel):
+    status: str
+    message: str

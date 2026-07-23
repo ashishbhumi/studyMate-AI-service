@@ -1,43 +1,26 @@
-import os
 import logging
 from google import genai
-from dotenv import load_dotenv
-
-load_dotenv()
+from core.config import settings
+from prompts.summary_prompt import build_summary_prompt
 
 logger = logging.getLogger(__name__)
 
 client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY")
+    api_key=settings.gemini_api_key
 )
-
-MODEL = os.getenv("MODEL", "gemini-2.5-flash")
 
 
 def summarize(text: str):
+    """Generate summary using Gemini AI."""
     logger.info(f"Starting summarization for text length: {len(text)}")
     logger.debug(f"Input text: {text[:200]}...")
 
-    prompt = f"""
-You are an expert note summarizer.
-
-Summarize the following note.
-
-Rules:
-- Keep important points.
-- Maximum 8 bullet points.
-- Preserve technical terms.
-- Do not invent facts.
-
-Text:
-
-{text}
-"""
+    prompt = build_summary_prompt(text)
 
     try:
-        logger.info(f"Using model: {MODEL}")
+        logger.info(f"Using model: {settings.model}")
         response = client.models.generate_content(
-            model=MODEL,
+            model=settings.model,
             contents=prompt,
         )
         logger.info(f"Received response from Gemini")
